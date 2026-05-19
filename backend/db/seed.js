@@ -22,7 +22,7 @@ async function runSeed() {
       ON CONFLICT (email) DO NOTHING
       RETURNING id_usuario;
     `;
-    const adminRes = await pool.query(adminQuery, ['Administrador del Sistema', 'admin@empresa.com', passwordHash, 'administrador']);
+    const adminRes = await pool.query(adminQuery, ['Administrador del Sistema', 'admin@empresa.com', passwordHash, 'admin']);
     if (adminRes.rowCount > 0) {
       console.log('Usuario administrador creado: admin@empresa.com / 123456');
     } else {

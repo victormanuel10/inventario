@@ -224,6 +224,25 @@ router.put('/:id', authenticateToken, upload.single('imagen'), async (req, res) 
     }
 });
 
+// Historial de préstamos de un activo
+router.get('/:id/prestamos', authenticateToken, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const { rows } = await db.query(
+      `SELECT p.*,
+              u.nombre AS operador_nombre
+       FROM prestamos p
+       JOIN usuarios u ON p.id_operador = u.id_usuario
+       WHERE p.id_activo = $1
+       ORDER BY p.fecha_salida DESC`,
+      [id]
+    );
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Dar de baja (Soft Delete)
 router.delete('/:id', authenticateToken, async (req, res) => {
     const { id } = req.params;

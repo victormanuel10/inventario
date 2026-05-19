@@ -69,5 +69,38 @@ CREATE TABLE IF NOT EXISTS prestamos (
     fecha_retorno_estimada TIMESTAMP,
     fecha_retorno_real TIMESTAMP,
     observaciones_entrega TEXT,
-    observaciones_devolucion TEXT
+    observaciones_devolucion TEXT,
+    imagen_url TEXT,
+    imagen_devolucion_url TEXT
+);
+
+CREATE TABLE IF NOT EXISTS historial_prestamos (
+    id_historial SERIAL PRIMARY KEY,
+    id_prestamo INT NOT NULL REFERENCES prestamos(id_prestamo) ON DELETE CASCADE,
+    id_operador INT NOT NULL REFERENCES usuarios(id_usuario),
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    accion VARCHAR(100) NOT NULL, -- 'Salida Registrada', 'Devolución Registrada', 'Nota Agregada'
+    detalles TEXT,
+    imagen_url TEXT
+);
+
+-- Asegurar que las columnas existan en la tabla prestamos (en caso de que ya estuviera creada)
+ALTER TABLE prestamos ADD COLUMN IF NOT EXISTS imagen_url TEXT;
+ALTER TABLE prestamos ADD COLUMN IF NOT EXISTS imagen_devolucion_url TEXT;
+
+-- Migración de datos existentes al historial
+INSERT INTO historial_prestamos (id_prestamo, id_operador, fecha, accion, detalles, imagen_url)
+SELECT id_prestamo, id_operador, fecha_salida, 'Salida Registrada', observaciones_entrega, imagen_url
+FROM prestamos p
+WHERE NOT EXISTS (
+    SELECT 1 FROM historial_prestamos h 
+    WHERE h.id_prestamo = p.id_prestamo AND h.accion = 'Salida Registrada'
+);
+
+INSERT INTO historial_prestamos (id_prestamo, id_operador, fecha, accion, detalles, imagen_url)
+SELECT id_prestamo, id_operador, fecha_retorno_real, 'Devolución Registrada', observaciones_devolucion, imagen_devolucion_url
+FROM prestamos p
+WHERE fecha_retorno_real IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM historial_prestamos h 
+    WHERE h.id_prestamo = p.id_prestamo AND h.accion = 'Devolución Registrada'
 );

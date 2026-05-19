@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Search, Plus, Filter, Trash2, Edit2, AlertCircle, Monitor, Download, Upload, Eye, X } from 'lucide-react';
+import { Search, Plus, Filter, Trash2, Edit2, AlertCircle, Monitor, Download, Upload, Eye, X, History } from 'lucide-react';
 import InventarioForm from '../components/InventarioForm';
 import BulkImportModal from '../components/BulkImportModal';
+import HistorialActivoModal from '../components/HistorialActivoModal';
 import * as XLSX from 'xlsx';
 
 const Inventario = () => {
@@ -17,6 +18,7 @@ const Inventario = () => {
   const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
   const [activoEditar, setActivoEditar] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [historialActivo, setHistorialActivo] = useState(null);
   
   const loadInventario = async () => {
     try {
@@ -190,7 +192,16 @@ const Inventario = () => {
                             </div>
                         </td>
                         <td style={{ textAlign: 'center' }}>
-                            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                {/* Historial de préstamos */}
+                                <button
+                                    className="btn"
+                                    style={{ padding: '0.5rem', fontSize: '0.85rem', background: '#f5f3ff', color: '#7c3aed', border: '1px solid #ddd6fe', borderRadius: '8px' }}
+                                    onClick={() => setHistorialActivo(item)}
+                                    title="Ver historial de préstamos"
+                                >
+                                    <History size={16} />
+                                </button>
                                 {item.imagen_url && (
                                 <button 
                                     className="btn" 
@@ -261,6 +272,13 @@ const Inventario = () => {
         <BulkImportModal 
             onClose={() => setIsBulkModalOpen(false)} 
             onSuccess={() => { setIsBulkModalOpen(false); loadInventario(); }} 
+        />
+      )}
+
+      {historialActivo && (
+        <HistorialActivoModal
+            activo={historialActivo}
+            onClose={() => setHistorialActivo(null)}
         />
       )}
     </div>
